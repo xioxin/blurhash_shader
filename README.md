@@ -7,8 +7,10 @@ This package is a Flutter implementation of **BlurHash**, an algorithm for encod
 
 ## Features
 
-- **Shader Acceleration**: By using fragment shaders, it leverages GPU acceleration for fast image rendering, reducing CPU usage.
-- **No Flickering**: The component displays immediately without flickering or delays. (Requires shader preloading)
+- **Shader generated textures**: the BlurHash is reconstructed by a fragment shader once, cached as a small texture, and then drawn with a single textured quad per frame.
+- **Full resolution shader mode** for callers that need per-frame shader output.
+- **No Flickering**: the component displays immediately without flickering or delays. (Requires shader preloading)
+- **Transition support** through `BlurHashDecoration` and `AnimatedContainer`.
 
 ## Getting Started
 
@@ -22,6 +24,8 @@ dependencies:
     sdk: flutter
   blurhash_shader: any # or the latest version on Pub
 ```
+
+Requires Flutter 3.10 or newer.
 
 ### Usage
 
@@ -49,6 +53,48 @@ void main() async {
   runApp(MyApp());
 }
 ```
+
+### Render modes
+
+```dart
+enum BlurHashRenderMode {
+  texture,        // default: rasterize once into a small texture, upscale with the GPU
+  shader,         // full resolution optimized shader (Chebyshev recurrence)
+  shaderClassic,  // full resolution reference shader (per-pixel cos/div/floor)
+}
+```
+
+```dart
+// Default fast path.
+BlurHash('LEHLk~WB2yk8pyo0adR*.7kCMdnj')
+
+// Old behavior: run the fragment shader for every frame at device resolution.
+BlurHash(
+  'LEHLk~WB2yk8pyo0adR*.7kCMdnj',
+  renderMode: BlurHashRenderMode.shader,
+)
+```
+
+`shaderClassic` exists for benchmarking and fidelity comparisons against the
+reference implementation; it is not intended for production use.
+
+### Tuning
+
+```dart
+// Texture resolution per BlurHash grid cell (default 16). Raising it improves
+// fidelity for very large placeholders, lowering it reduces the one-time cost.
+BlurHash.texelsPerCell = 16;
+
+// Maximum number of cached textures (default 64).
+BlurHash.textureCacheCapacity = 64;
+
+// Drop decoded data and rasterized textures (e.g. after a hot reload).
+BlurHash.clearCaches();
+```
+
+The texture fast path is used automatically. If the engine cannot rasterize an
+offscreen texture (no GPU context, or a `PictureRasterizationException`), the
+package transparently falls back to the full resolution shader.
 
 ### Use as Decoration
 

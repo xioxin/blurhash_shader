@@ -18,7 +18,7 @@ class DoubleColor {
   }
 
   @override
-  int get hashCode => Object.hashAll([r, g, b]);
+  int get hashCode => Object.hash(r, g, b);
 
   @override
   String toString() {
@@ -38,6 +38,7 @@ class DoubleColor {
   }
 
   DoubleColor lerp(DoubleColor end, double t) {
+    if (identical(this, end)) return end;
     return DoubleColor(
       lerpDouble(r, end.r, t)!,
       lerpDouble(g, end.g, t)!,
@@ -50,13 +51,15 @@ int _sign(double n) => (n < 0 ? -1 : 1);
 
 num _signPow(double val, double exp) => _sign(val) * pow(val.abs(), exp);
 
+/// Decodes a base83 string.
+///
+/// Uses a fixed size lookup table instead of scanning [_digitCharacters] for
+/// every character, which matters when a long list of placeholders is decoded.
 int decode83(String str) {
-  var value = 0;
-  final units = str.codeUnits;
-  final digits = _digitCharacters.codeUnits;
-  for (var i = 0; i < units.length; i++) {
-    final code = units.elementAt(i);
-    final digit = digits.indexOf(code);
+  int value = 0;
+  for (int i = 0; i < str.length; i++) {
+    final int code = str.codeUnitAt(i);
+    final int digit = code < 128 ? _digitLookup[code] : -1;
     if (digit == -1) {
       throw ArgumentError.value(str, 'str');
     }
@@ -104,3 +107,16 @@ int linearTosRGB(double value) {
 
 const _digitCharacters =
     "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz#\$%*+,-.:;=?@[]^_{|}~";
+
+/// `_digitLookup[codeUnit]` is the base83 digit for that ASCII character, or -1
+/// when the character is not part of the alphabet.
+final List<int> _digitLookup = _buildDigitLookup();
+
+List<int> _buildDigitLookup() {
+  final table = List<int>.filled(128, -1, growable: false);
+  final units = _digitCharacters.codeUnits;
+  for (int i = 0; i < units.length; i++) {
+    table[units[i]] = i;
+  }
+  return table;
+}

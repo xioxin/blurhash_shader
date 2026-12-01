@@ -1,5 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:blurhash_shader/blurhash_shader.dart';
+import 'package:flutter/material.dart';
+
+import 'benchmark.dart';
 import 'list.dart';
 
 const testHash = [
@@ -38,13 +40,6 @@ const testHash = [
   // 10 * 6
   r"rLLXc8J7.Ao~9FIAkXITR,_3=|soM_M{bca#kCRj.9adD%IUs,%gi^R*n%-;RjMxtRbwRPkXofkCR3bbnO%Mx]MxRjazWXO@jFtSRjjYbbR5ozs:",
 ];
-
-enum BlurType {
-  shader,
-  shaderToImage,
-  fbhWidget,
-  fbhImage,
-}
 
 void main() async {
   await BlurHash.loadShader();
@@ -102,7 +97,18 @@ class _MyAppState extends State<MyApp> {
                 ),
               );
             },
-            icon: Icon(Icons.list),
+            icon: const Icon(Icons.list),
+          ),
+          IconButton(
+            tooltip: 'Benchmark',
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) => const BenchmarkPage(),
+                ),
+              );
+            },
+            icon: const Icon(Icons.speed),
           ),
         ],
       ),

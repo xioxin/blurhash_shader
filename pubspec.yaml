@@ -1,13 +1,13 @@
 name: blurhash_shader
 description: "Implements BlurHash to create visually appealing low-resolution image placeholders using shaders for faster rendering."
-version: 1.1.2
+version: 1.2.0
 homepage: https://github.com/xioxin/blurhash_shader
 repository: https://github.com/xioxin/blurhash_shader
 issue_tracker: https://github.com/xioxin/blurhash_shader/issues
 
 environment:
-  sdk: ">=2.17.0 <4.0.0"
-  flutter: ">=1.17.0"
+  sdk: ">=3.0.0 <4.0.0"
+  flutter: ">=3.10.0"
 
 dependencies:
   flutter:
@@ -21,6 +21,7 @@ dev_dependencies:
 flutter:
   shaders:
     - shaders/blurhash_64.frag
+    - shaders/blurhash_64_naive.frag
 
 funding:
   - https://ko-fi.com/xioxin
