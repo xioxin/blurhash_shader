@@ -1,6 +1,6 @@
 import 'package:blurhash_shader/blurhash_shader.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 const String _hashA = r'LEHLk~WB2yk8pyo0adR*.7kCMdnj';
 const String _hashB =

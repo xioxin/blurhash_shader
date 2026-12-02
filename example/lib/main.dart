@@ -1,5 +1,5 @@
 import 'package:blurhash_shader/blurhash_shader.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'benchmark.dart';
 import 'list.dart';

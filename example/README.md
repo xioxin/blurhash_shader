@@ -2,6 +2,9 @@
 
 Demonstrates how to use the blurhash_shader plugin.
 
+> Requires Flutter 3.47+ (`package:material_ui`). The `blurhash_shader` library
+> itself supports Flutter 3.10+, only this example needs the newer SDK.
+
 ## Getting Started
 
 This project is a starting point for a Flutter application.
